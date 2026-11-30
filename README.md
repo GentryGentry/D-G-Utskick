@@ -43,7 +43,7 @@ Inget mejl skickas. Allt sker i mappen `D-G-Utskick` på din Mac.
    - **T2** Tryck "Mobilvy": samma utskick, smalt. Öppna "Textversion": ren text utan tecken som `**`.
    - **T3** Skriv `<script>alert(1)</script>` i texten och förhandsgranska: du ska se texten som den är, ingen ruta ska poppa upp.
    - **T4** Skriv `[www.nordea.se](https://exempel.test)`: en röd varning om nätfiske ska visas.
-   - **T5** Tom ämnesrad: varning. Alfas sidfot är tom i testdatan: varning "ingen sidfot".
+   - **T5** Tom ämnesrad: varning "Ämnesraden är tom". Sidfoten i testdatan är "Du får detta mejl som boende i föreningen." och ska synas längst ner.
    - **T6 (Beta)** Byt till Brf Provbacken Beta: Alfas utskick ska inte synas.
    - **T7** Logga in som `board-alfa@example.com`: "Utskick (utkast)" visar listan och förhandsgranskning, men ingen "Nytt utskick" och inget antal mottagare.
    - **T8** Utskickare som inte godkänt villkoret (se D-031) skickas till villkorssidan även härifrån.
