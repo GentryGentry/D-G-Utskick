@@ -48,3 +48,14 @@ export async function requireAdminTenant(supabase: SupabaseClient, userId: strin
   if (!current) redirect("/admin");
   return { ...ctx, admins, current };
 }
+
+/**
+ * Pages every member may read, including a board_viewer (D-024: they may see campaigns, not addresses).
+ * A sender who has not accepted the current terms is still sent to the terms page first (D-031).
+ */
+export async function requireMember(supabase: SupabaseClient, userId: string, requested?: string) {
+  const ctx = await loadContext(supabase, userId, requested);
+  if (!ctx.current) redirect("/app");
+  if (canManage(ctx.current.role) && (await termsPending(supabase, ctx.current))) redirect(`/app/villkor?tenant=${ctx.current.id}`);
+  return { ...ctx, current: ctx.current };
+}
