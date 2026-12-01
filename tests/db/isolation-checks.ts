@@ -203,6 +203,41 @@ export async function runIsolationChecks(): Promise<string[]> {
     ok("subscribers: new columns are not writable directly", await rejects(q, `update subscribers set apartment='1' where id=$1`, [ids.subA]));
   });
 
+  // ---- milestone 3: campaign drafts (D-032) ----
+  for (const col of ["html", "text_body"])
+    for (const priv of ["insert", "update"])
+      ok(`campaigns.${col}: authenticated has no ${priv} privilege`, await admin(async (c) => !(await c.query(`select has_column_privilege('authenticated','public.campaigns',$1,$2) ok`, [col, priv])).rows[0].ok));
+  await as(A, async (q) => {
+    ok("drafts: sender cannot write html", await rejects(q, `update campaigns set html='<script>x</script>' where id=$1`, [ids.draftA]));
+    ok("drafts: sender cannot write text_body", await rejects(q, `update campaigns set text_body='x' where id=$1`, [ids.draftA]));
+    ok("drafts: sender cannot insert a draft with html", await rejects(q, `insert into campaigns (tenant_id,subject,created_by,html) values ($1,'x',$2,'<b>x</b>')`, [ids.alfa, USERS.senderAlfa]));
+    ok("drafts: source text over 20000 characters rejected", await rejects(q, `update campaigns set body_json = jsonb_build_object('source', repeat('x', 20001)) where id=$1`, [ids.draftA]));
+    ok("drafts: body_json must be an object", await rejects(q, `update campaigns set body_json = '[]'::jsonb where id=$1`, [ids.draftA]));
+    ok("drafts: source text of 20000 characters accepted", !(await rejects(q, `update campaigns set body_json = jsonb_build_object('source', repeat('x', 20000)) where id=$1`, [ids.draftA])));
+    ok("audience: sender counts own active addresses", (await q.query(`select public.campaign_audience_count($1) n`, [ids.alfa])).rows[0].n ===
+      (await admin(async (c) => Number((await c.query(`select count(*) n from subscribers where tenant_id=$1 and status='active'`, [ids.alfa])).rows[0].n))));
+    ok("audience: sender cannot count beta", await rejects(q, `select public.campaign_audience_count($1)`, [ids.beta]));
+  });
+  await as(Board, async (q) => {
+    ok("audience: board_viewer cannot count the list", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("drafts: board_viewer can read campaigns", (await count(q, `select count(*) n from campaigns where tenant_id=$1`, [ids.alfa])) > 0);
+  });
+  await as(None, async (q) => {
+    ok("audience: user without association cannot count", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+  });
+  await as({ sub: USERS.senderAlfa, aal: "aal2", role: "anon" } as any, async (q) => {
+    ok("audience: anon cannot count", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+  });
+  await as({ ...A, setup: `set local dg.allow_audit_purge = 'on'; delete from terms_acceptances where user_id = '${USERS.senderAlfa}'` }, async (q) => {
+    ok("terms: sender without acceptance cannot create a draft", await rejects(q, `insert into campaigns (tenant_id,subject,created_by) values ($1,'x',$2)`, [ids.alfa, USERS.senderAlfa]));
+    ok("terms: sender without acceptance cannot edit a draft", (await q.query(`update campaigns set subject='x' where id=$1`, [ids.draftA])).rowCount === 0);
+    ok("terms: sender without acceptance cannot count the audience", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("terms: sender without acceptance can still delete a draft", (await q.query(`delete from campaigns where id=$1`, [ids.draftA])).rowCount === 1);
+  });
+  await as({ sub: USERS.admin, aal: "aal2", setup: `set local dg.allow_audit_purge = 'on'; delete from terms_acceptances` }, async (q) => {
+    ok("terms: dg_admin needs no acceptance to create a draft", !(await rejects(q, `insert into campaigns (tenant_id,subject,created_by) values ($1,'x',$2)`, [ids.alfa, USERS.admin])));
+  });
+
   // ---- sender terms (D-031): no list writes before the current terms are accepted ----
   const noTerms = { ...A, setup: `set local dg.allow_audit_purge = 'on'; delete from terms_acceptances where user_id = '${USERS.senderAlfa}'` };
   const newVersion = `insert into sender_terms (version, body) values ((select max(version)+1 from sender_terms), 'Ny formulering av villkoret.')`;

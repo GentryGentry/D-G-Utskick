@@ -15,13 +15,13 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | 2 Adresslista (lägg till/redigera/avaktivera/ta bort, taggar, CSV-import i adminvyn, export, "radera helt") | Klar, **godkänd 23 nov** efter manuella test 1–16 i riktigt Supabase |
 | Roller för Alfa + villkor för utskickare (D-031) | **Byggd (migrering 0007) och testad mot Postgres. Inte körd i Supabase.** Carl = utskickare, styrelsen = bara titta, D&G = admin |
 | "Gör redan nu" från SLUTPRODUKT (datamodell) | **Byggd (migrering 0005 och 0006) och testad mot Postgres. Inte körd i Supabase.** |
-| 3 Skriv och förhandsgranska | Ej påbörjad |
+| 3 Skriv och förhandsgranska | **Byggd och testad mot Postgres (migrering 0008, D-032). Inte körd i Supabase, inte godkänd.** Inget skickas. Testutskick till egen adress ingår inte (kräver riktig sändning, M5). |
 | 4 Skicka och avanmäla | Ej påbörjad (väntar på beslut om hosting, D-005, och på Q2 och Q3) |
 | 5 Riktig sändning | Ej påbörjad. SES-ansökan är inte inskickad (utkast i `docs/SES-ANSOKAN.md`) |
 | 6 Hårdgöring | Ej påbörjad |
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
-Tester: 50 enhetstester (`npm test`) och 63 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+Tester: 87 enhetstester (`npm test`) och 65 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
 ## Det som väntar på D&G, i ordning
 1. **Kör migrering `0007_sender_terms.sql`** i Supabase (SQL Editor → New query). Sedan manuellt test som `sender-alfa`: adresslistan ska först visa villkoret, efter "Godkänn" ska listan fungera som förut. Admin ska inte se villkoret.

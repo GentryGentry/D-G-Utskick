@@ -99,6 +99,26 @@ describe("every policy matters", () => {
     }
   });
 
+  it("letting users write the sendable text (html, text_body) turns the suite red", async () => {
+    await exec(`grant insert (html, text_body), update (html, text_body) on public.campaigns to authenticated`);
+    try { expect((await runIsolationChecks()).length).toBeGreaterThan(0); }
+    finally { await exec(`revoke insert (html, text_body), update (html, text_body) on public.campaigns from authenticated`); }
+  });
+
+  it("removing the terms check from the draft policies, or the size limit, turns the suite red", async () => {
+    const pols = (await policies()).filter((p) => p.tablename === "campaigns" && ["campaigns_insert", "campaigns_update"].includes(p.policyname));
+    expect(pols).toHaveLength(2);
+    for (const p of pols) {
+      await exec(`drop policy "${p.policyname}" on public.campaigns`);
+      await exec(create({ ...p, qual: p.qual?.replace(/private\.terms_ok\([^)]*\) AND /i, "") ?? null, with_check: p.with_check?.replace(/private\.terms_ok\([^)]*\) AND /i, "") ?? null }));
+      try { expect((await runIsolationChecks()).length, p.policyname).toBeGreaterThan(0); }
+      finally { await exec(`drop policy "${p.policyname}" on public.campaigns`); await exec(create(p)); }
+    }
+    await exec(`alter table public.campaigns drop constraint campaigns_body_json_shape`);
+    try { expect((await runIsolationChecks()).length).toBeGreaterThan(0); }
+    finally { await exec(`alter table public.campaigns add constraint campaigns_body_json_shape check (jsonb_typeof(body_json) = 'object' and char_length(coalesce(body_json ->> 'source', '')) <= 20000 and pg_column_size(body_json) <= 60000)`); }
+  });
+
   it("granting direct write access on subscribers turns the suite red", async () => {
     await exec(`grant insert, update, delete on public.subscribers to authenticated`);
     try { expect((await runIsolationChecks()).length).toBeGreaterThan(0); }

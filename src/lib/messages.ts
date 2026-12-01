@@ -8,6 +8,8 @@ const TEXT: Record<string, string> = {
   too_many_rows: "Filen har för många rader (högst 5 000).",
   terms_not_accepted: "Du behöver godkänna villkoren för adresslistan först.",
   terms_outdated: "Villkoren har ändrats medan sidan var öppen. Läs den nya texten och godkänn igen.",
+  draft_too_long: "Texten är för lång (högst 20 000 tecken).",
+  draft_not_found: "Utkastet finns inte, eller är inte längre ett utkast, och kan inte ändras.",
   terms_unchecked: "Kryssa i rutan för att bekräfta villkoret.",
 };
 export function friendly(message: string | undefined): string {
@@ -16,5 +18,6 @@ export function friendly(message: string | undefined): string {
 export const NOTICE: Record<string, string> = {
   added: "Adressen lades till.", updated: "Ändringarna sparades.", activated: "Adressen är aktiv igen.",
   deactivated: "Adressen är avaktiverad och får inga utskick.", deleted: "Adressen togs bort.",
+  draft_saved: "Utkastet sparades.", draft_deleted: "Utkastet togs bort.",
   terms_accepted: "Tack. Villkoret är godkänt och du kan använda adresslistan.",
 };

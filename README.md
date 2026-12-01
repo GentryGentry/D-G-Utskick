@@ -32,3 +32,19 @@ npm run build
 1. `git pull` och `npm.cmd install` i `Dokument\D-G-Utskick`.
 2. Supabase → SQL Editor → New query. Klistra in hela innehållet i `Dokument\D-G-Utskick\supabase\migrations\0007_sender_terms.sql` och tryck Run. Ska ge "Success. No rows returned". Ingen omseedning behövs.
 3. `npm.cmd run dev`, logga in som `sender-alfa@example.com`, välj Brf Testgården Alfa, klicka Adresslista: villkoret ska visas. Godkänn, listan ska fungera som förut. Logga in som admin: inget villkor.
+
+## Milstolpe 3: skriva och förhandsgranska utskick (D-032): kontroll mot Supabase
+Inget mejl skickas. Allt sker i mappen `D-G-Utskick` på din Mac.
+1. Öppna Terminal, skriv `cd ~/Documents/D-G-Utskick` (eller där mappen ligger), sedan `git pull` och `npm install`.
+2. Supabase → SQL Editor → New query. Förutsättning: `0005`, `0006` och `0007` är redan körda. Klistra in hela `supabase/migrations/0008_campaign_drafts.sql` och tryck Run. Ska ge "Success. No rows returned". Ingen omseedning behövs.
+3. `npm run dev` och öppna http://localhost:3000.
+4. Testlista (förening i parentes):
+   - **T1 (Alfa)** Logga in som `sender-alfa@example.com`, välj Brf Testgården Alfa → "Skriv utskick" → "Nytt utskick". Skriv ett ämne och en text med en rubrik (`# Hej`), fet stil, en lista och en länk. Tryck "Spara och förhandsgranska". Du ska se utskicket i mejlstil, sidfoten och antal aktiva adresser.
+   - **T2** Tryck "Mobilvy": samma utskick, smalt. Öppna "Textversion": ren text utan tecken som `**`.
+   - **T3** Skriv `<script>alert(1)</script>` i texten och förhandsgranska: du ska se texten som den är, ingen ruta ska poppa upp.
+   - **T4** Skriv `[www.nordea.se](https://exempel.test)`: en röd varning om nätfiske ska visas.
+   - **T5** Tom ämnesrad: varning "Ämnesraden är tom". Sidfoten i testdatan är "Du får detta mejl som boende i föreningen." och ska synas längst ner.
+   - **T6 (Beta)** Byt till Brf Provbacken Beta: Alfas utskick ska inte synas.
+   - **T7** Logga in som `board-alfa@example.com`: "Utskick (utkast)" visar listan och förhandsgranskning, men ingen "Nytt utskick" och inget antal mottagare.
+   - **T8** Utskickare som inte godkänt villkoret (se D-031) skickas till villkorssidan även härifrån.
+   - **T9** "Ta bort utkastet" tar bort det.
