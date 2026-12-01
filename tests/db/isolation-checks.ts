@@ -75,7 +75,7 @@ export async function runIsolationChecks(): Promise<string[]> {
     ok("delete_subscriber on beta row rejected", await rejects(q, `select public.delete_subscriber($1)`, [ids.subB]));
     ok("update_subscriber on a random id looks identical to a foreign id", await rejects(q, `select public.update_subscriber(gen_random_uuid(),'x','probe@example.com',$1)`, [hB]));
     ok("log_list_export for beta rejected", await rejects(q, `select public.log_list_export($1)`, [ids.beta]));
-    ok("import_subscribers denied to a sender (admin only)", await rejects(q, `select public.import_subscribers($1,'[]'::jsonb)`, [ids.alfa]));
+    ok("import_subscribers denied to a sender (admin only)", await rejects(q, `select public.import_subscribers($1,'[]'::jsonb,'INTYG-TEST-1')`, [ids.alfa]));
     ok("import_preview denied to a sender (admin only)", await rejects(q, `select * from public.import_preview($1,array[]::text[])`, [ids.alfa]));
     ok("erase_person denied to a sender (admin only)", await rejects(q, `select public.erase_person($1,'a@example.com',$2)`, [ids.alfa, hB]));
     ok("tags: insert into beta rejected", await rejects(q, `insert into tags (tenant_id,name) values ($1,'x')`, [ids.beta]));
@@ -162,7 +162,7 @@ export async function runIsolationChecks(): Promise<string[]> {
     ok("board: set_subscriber_active rejected", await rejects(q, `select public.set_subscriber_active($1,false)`, [ids.subA]));
     ok("board: delete_subscriber rejected", await rejects(q, `select public.delete_subscriber($1)`, [ids.subA]));
     ok("board: log_list_export rejected", await rejects(q, `select public.log_list_export($1)`, [ids.alfa]));
-    ok("board: import_subscribers rejected", await rejects(q, `select public.import_subscribers($1,'[]'::jsonb)`, [ids.alfa]));
+    ok("board: import_subscribers rejected", await rejects(q, `select public.import_subscribers($1,'[]'::jsonb,'INTYG-TEST-1')`, [ids.alfa]));
     ok("board: import_preview rejected", await rejects(q, `select * from public.import_preview($1,array[]::text[])`, [ids.alfa]));
     ok("board: erase_person rejected", await rejects(q, `select public.erase_person($1,'a@example.com',$2)`, [ids.alfa, h]));
     ok("board: cannot create a draft", await rejects(q, `insert into campaigns (tenant_id,subject,created_by) values ($1,'x',$2)`, [ids.alfa, USERS.boardAlfa]));
@@ -214,24 +214,26 @@ export async function runIsolationChecks(): Promise<string[]> {
     ok("drafts: source text over 20000 characters rejected", await rejects(q, `update campaigns set body_json = jsonb_build_object('source', repeat('x', 20001)) where id=$1`, [ids.draftA]));
     ok("drafts: body_json must be an object", await rejects(q, `update campaigns set body_json = '[]'::jsonb where id=$1`, [ids.draftA]));
     ok("drafts: source text of 20000 characters accepted", !(await rejects(q, `update campaigns set body_json = jsonb_build_object('source', repeat('x', 20000)) where id=$1`, [ids.draftA])));
-    ok("audience: sender counts own active addresses", (await q.query(`select public.campaign_audience_count($1) n`, [ids.alfa])).rows[0].n ===
-      (await admin(async (c) => Number((await c.query(`select count(*) n from subscribers where tenant_id=$1 and status='active'`, [ids.alfa])).rows[0].n))));
-    ok("audience: sender cannot count beta", await rejects(q, `select public.campaign_audience_count($1)`, [ids.beta]));
+    const aud = (await q.query(`select public.campaign_audience($1) a`, [ids.alfa])).rows[0].a;
+    const expected = await admin(async (c) => (await c.query(`select count(*) filter (where source in ('form','import')) e, count(*) filter (where source not in ('form','import')) l from subscribers where tenant_id=$1 and status='active'`, [ids.alfa])).rows[0]);
+    ok("audience: sender counts eligible (form/import) active addresses", Number(aud.eligible) === Number(expected.e));
+    ok("audience: sender sees how many active addresses are left out", Number(aud.active_left_out) === Number(expected.l));
+    ok("audience: sender cannot count beta", await rejects(q, `select public.campaign_audience($1)`, [ids.beta]));
   });
   await as(Board, async (q) => {
-    ok("audience: board_viewer cannot count the list", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("audience: board_viewer cannot count the list", await rejects(q, `select public.campaign_audience($1)`, [ids.alfa]));
     ok("drafts: board_viewer can read campaigns", (await count(q, `select count(*) n from campaigns where tenant_id=$1`, [ids.alfa])) > 0);
   });
   await as(None, async (q) => {
-    ok("audience: user without association cannot count", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("audience: user without association cannot count", await rejects(q, `select public.campaign_audience($1)`, [ids.alfa]));
   });
   await as({ sub: USERS.senderAlfa, aal: "aal2", role: "anon" } as any, async (q) => {
-    ok("audience: anon cannot count", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("audience: anon cannot count", await rejects(q, `select public.campaign_audience($1)`, [ids.alfa]));
   });
   await as({ ...A, setup: `set local dg.allow_audit_purge = 'on'; delete from terms_acceptances where user_id = '${USERS.senderAlfa}'` }, async (q) => {
     ok("terms: sender without acceptance cannot create a draft", await rejects(q, `insert into campaigns (tenant_id,subject,created_by) values ($1,'x',$2)`, [ids.alfa, USERS.senderAlfa]));
     ok("terms: sender without acceptance cannot edit a draft", (await q.query(`update campaigns set subject='x' where id=$1`, [ids.draftA])).rowCount === 0);
-    ok("terms: sender without acceptance cannot count the audience", await rejects(q, `select public.campaign_audience_count($1)`, [ids.alfa]));
+    ok("terms: sender without acceptance cannot count the audience", await rejects(q, `select public.campaign_audience($1)`, [ids.alfa]));
     ok("terms: sender without acceptance can still delete a draft", (await q.query(`delete from campaigns where id=$1`, [ids.draftA])).rowCount === 1);
   });
   await as({ sub: USERS.admin, aal: "aal2", setup: `set local dg.allow_audit_purge = 'on'; delete from terms_acceptances` }, async (q) => {

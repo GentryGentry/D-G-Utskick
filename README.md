@@ -33,7 +33,7 @@ npm run build
 2. Supabase → SQL Editor → New query. Klistra in hela innehållet i `Dokument\D-G-Utskick\supabase\migrations\0007_sender_terms.sql` och tryck Run. Ska ge "Success. No rows returned". Ingen omseedning behövs.
 3. `npm.cmd run dev`, logga in som `sender-alfa@example.com`, välj Brf Testgården Alfa, klicka Adresslista: villkoret ska visas. Godkänn, listan ska fungera som förut. Logga in som admin: inget villkor.
 
-## Milstolpe 3: skriva och förhandsgranska utskick (D-032): kontroll mot Supabase
+## Milstolpe 3: skriva och förhandsgranska utskick (D-032, D-033): kontroll mot Supabase
 Inget mejl skickas. Allt sker i mappen `D-G-Utskick` på din Mac.
 1. Öppna Terminal, skriv `cd ~/Documents/D-G-Utskick` (eller där mappen ligger), sedan `git pull` och `npm install`.
 2. Supabase → SQL Editor → New query. Förutsättning: `0005`, `0006` och `0007` är redan körda. Klistra in hela `supabase/migrations/0008_campaign_drafts.sql` och tryck Run. Ska ge "Success. No rows returned". Ingen omseedning behövs.
@@ -48,3 +48,8 @@ Inget mejl skickas. Allt sker i mappen `D-G-Utskick` på din Mac.
    - **T7** Logga in som `board-alfa@example.com`: "Utskick (utkast)" visar listan och förhandsgranskning, men ingen "Nytt utskick" och inget antal mottagare.
    - **T8** Utskickare som inte godkänt villkoret (se D-031) skickas till villkorssidan även härifrån.
    - **T9** "Ta bort utkastet" tar bort det.
+
+### Tillägg efter Q3 (D-033): migrering 0009
+- Kör även `supabase/migrations/0009_audience_and_import_attestation.sql` i SQL Editor (efter 0008).
+- **T10 (Alfa)** Logga in som `admin@dg.example.org`, välj Brf Testgården Alfa, gå till Importera: du ska se en röd text om intyg, ett fält "Intygets referens" och en ruta om att styrelsen intygat. Importen ska gå att köra först när båda är ifyllda.
+- **T11 (Alfa)** Som `sender-alfa@example.com`, förhandsgranska ett utkast: texten ska säga hur många som nås, och hur många aktiva adresser som lämnas utanför. Lägg till en adress för hand och förhandsgranska igen: "lämnas utanför" ska ha gått upp med 1 och "skulle nå" vara oförändrat.

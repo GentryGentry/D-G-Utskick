@@ -32,6 +32,9 @@ export default function ImportForm({ tenant, tenantName }: { tenant: string; ten
           <form action={commitAction}>
             <input type="hidden" name="tenant" value={preview.tenant} />
             <input type="hidden" name="rows" value={preview.rowsJson} />
+            <label htmlFor="attestation">Intygets referens (står på intyget från styrelsen)</label>
+            <input id="attestation" name="attestation" required minLength={3} maxLength={200} placeholder="t.ex. INTYG-ALFA-2026-12-03" />
+            <label className="row"><input type="checkbox" name="confirm_attest" value="yes" required style={{ width: "auto" }} /> Styrelsen i <strong>{tenantName}</strong> har skriftligt intygat att personerna själva har lämnat sina adresser</label>
             <label className="row"><input type="checkbox" name="confirm_tenant" value={preview.tenant} required style={{ width: "auto" }} /> Ja, filen hör till <strong>{tenantName}</strong></label>
             <button type="submit" disabled={committing || preview.counts.fresh + preview.counts.existing === 0}>{committing ? "Importerar…" : `Importera ${preview.counts.fresh} adresser till ${tenantName}`}</button>
             {result && "error" in result && <p className="error" role="alert">{result.error}</p>}

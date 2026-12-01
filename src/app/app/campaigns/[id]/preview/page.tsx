@@ -19,7 +19,7 @@ export default async function PreviewCampaign({ params, searchParams }: { params
   const body = renderBody(source);
   const [{ data: tenant }, audience] = await Promise.all([
     supabase.from("tenants").select("name,footer_text").eq("id", current.id).maybeSingle(),
-    staff ? supabase.rpc("campaign_audience_count", { p_tenant: current.id }) : Promise.resolve({ data: null, error: null }),
+    staff ? supabase.rpc("campaign_audience", { p_tenant: current.id }) : Promise.resolve({ data: null, error: null }),
   ]);
   const doc = previewDocument({ bodyHtml: body.html, footerText: tenant?.footer_text ?? "", associationName: tenant?.name ?? current.name });
 
@@ -46,7 +46,8 @@ export default async function PreviewCampaign({ params, searchParams }: { params
         <p className="muted">
           {audience.error || audience.data === null
             ? "Antal mottagare kunde inte hämtas."
-            : <>Skulle nå <strong>{audience.data}</strong> aktiva adresser i {current.name}. Avregistrerade, studsade och avaktiverade adresser räknas aldrig med. <em>Antagande: bara aktiva adresser. Fråga Q3 i DECISIONS.md är inte besvarad.</em></>}
+            : <>Skulle nå <strong>{(audience.data as { eligible: number }).eligible}</strong> adresser i {current.name}: aktiva adresser som kommer från anmälan eller en intygad import. Avregistrerade, studsade och avaktiverade räknas aldrig med.
+              {(audience.data as { active_left_out: number }).active_left_out > 0 && <> <strong>{(audience.data as { active_left_out: number }).active_left_out} aktiva adresser får inget utskick</strong> eftersom de lades till för hand. Kontakta D&amp;G om de ska med.</>}</>}
         </p>
       )}
       <p className="row">
