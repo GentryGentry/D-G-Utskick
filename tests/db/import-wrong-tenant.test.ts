@@ -26,7 +26,7 @@ describe("importing the Alfa fixture", () => {
   it("into Alfa: boende001 stays unsubscribed, the two suppressed addresses are skipped", async () => {
     const alfa = await tenant("alfa");
     await as(ADM, async (q) => {
-      const r = (await q.query(`select public.import_subscribers($1,$2::jsonb) r`, [alfa, JSON.stringify(fixtureRows(alfa))])).rows[0].r;
+      const r = (await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1') r`, [alfa, JSON.stringify(fixtureRows(alfa))])).rows[0].r;
       // åsa@bostäder.example.org is already in the seed, so the database sees 4 new and 3 existing.
       // (The file alone has 5 "new"; docs/SEED-PLAN.md counts from the file, not from the database.)
       expect(r).toMatchObject({ inserted: 4, existing: 3, suppressed: 2 });
@@ -38,7 +38,7 @@ describe("importing the Alfa fixture", () => {
   it("into Beta by mistake: reproduces the screenshot exactly and leaves Alfa untouched", async () => {
     const [alfa, beta] = [await tenant("alfa"), await tenant("beta")];
     await as(ADM, async (q) => {
-      await q.query(`select public.import_subscribers($1,$2::jsonb)`, [beta, JSON.stringify(fixtureRows(beta))]);
+      await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1')`, [beta, JSON.stringify(fixtureRows(beta))]);
       expect(await statusOf(q, beta, "boende001@alfa.example.com")).toEqual({ status: "active", first_name: "Anna" });
       expect(await statusOf(q, beta, "avregistrerad1@alfa.example.com")).toEqual({ status: "active", first_name: "Spökad" });
       expect(await statusOf(q, alfa, "boende001@alfa.example.com")).toMatchObject({ status: "unsubscribed" });

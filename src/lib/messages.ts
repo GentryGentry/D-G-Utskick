@@ -10,6 +10,7 @@ const TEXT: Record<string, string> = {
   terms_outdated: "Villkoren har ändrats medan sidan var öppen. Läs den nya texten och godkänn igen.",
   draft_too_long: "Texten är för lång (högst 20 000 tecken).",
   draft_not_found: "Utkastet finns inte, eller är inte längre ett utkast, och kan inte ändras.",
+  attestation_required: "Ange intygets referens (3–200 tecken, en rad).",
   terms_unchecked: "Kryssa i rutan för att bekräfta villkoret.",
 };
 export function friendly(message: string | undefined): string {

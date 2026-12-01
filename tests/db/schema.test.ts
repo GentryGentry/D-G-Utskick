@@ -195,7 +195,7 @@ describe("function behaviour after the role change", () => {
       expect((await q.query(`select source from subscribers where email='src-manual@example.com'`)).rows[0].source).toBe("manual");
     });
     await as({ sub: USERS.admin, aal: "aal2" }, async (q) => {
-      await q.query(`select public.import_subscribers($1,$2::jsonb)`, [t, JSON.stringify([{ email: "src-import@example.com", hash: H(t, "src-import@example.com"), tags: [] }])]);
+      await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1')`, [t, JSON.stringify([{ email: "src-import@example.com", hash: H(t, "src-import@example.com"), tags: [] }])]);
       expect((await q.query(`select source, confirmed_at from subscribers where email='src-import@example.com'`)).rows[0]).toEqual({ source: "import", confirmed_at: null });
     });
   });

@@ -169,31 +169,31 @@ describe("import", () => {
     ];
     rows[1].hash = H(t, "import2@example.com");
     await as(ADM, async (q) => {
-      const r1 = (await q.query(`select public.import_subscribers($1,$2::jsonb) r`, [t, JSON.stringify(rows)])).rows[0].r;
+      const r1 = (await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1') r`, [t, JSON.stringify(rows)])).rows[0].r;
       expect(r1).toEqual({ received: 6, unique_valid: 4, suppressed: 1, inserted: 2, existing: 1 });
       expect((await q.query(`select status from subscribers where tenant_id=$1 and email='boende001@alfa.example.com'`, [t])).rows[0].status).toBe("unsubscribed");
       expect((await q.query(`select count(*) n from subscribers where tenant_id=$1 and email='avregistrerad1@alfa.example.com'`, [t])).rows[0].n).toBe("0");
       const tags = (await q.query(`select tg.name from subscriber_tags st join tags tg on tg.id=st.tag_id join subscribers s on s.id=st.subscriber_id where s.tenant_id=$1 and s.email='import1@example.com' order by 1`, [t])).rows.map((x: any) => x.name);
       expect(tags).toEqual(["nyboende", "trapphus-a"]);
       expect((await q.query(`select count(*) n from tags where tenant_id=$1 and name='spokad'`, [t])).rows[0].n).toBe("0");
-      const r2 = (await q.query(`select public.import_subscribers($1,$2::jsonb) r`, [t, JSON.stringify(rows)])).rows[0].r;
+      const r2 = (await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1') r`, [t, JSON.stringify(rows)])).rows[0].r;
       expect(r2).toMatchObject({ inserted: 0, existing: 3, suppressed: 1 });
     });
   });
   it("ignores a client-supplied hash that is malformed instead of importing the row", async () => {
     const t = await tenant("alfa");
     await as(ADM, async (q) => {
-      const r = (await q.query(`select public.import_subscribers($1,$2::jsonb) r`, [t, JSON.stringify([{ email: "x@example.com", hash: "short" }])])).rows[0].r;
+      const r = (await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1') r`, [t, JSON.stringify([{ email: "x@example.com", hash: "short" }])])).rows[0].r;
       expect(r).toMatchObject({ inserted: 0, unique_valid: 0 });
     });
   });
   it("rejects more than 5000 rows, non-array input, and caps tags per row at 10", async () => {
     const t = await tenant("alfa");
     await as(ADM, async (q) => {
-      expect(await errOf(q, `select public.import_subscribers($1,$2::jsonb)`, [t, JSON.stringify(Array.from({ length: 5001 }, (_, i) => row(t, `u${i}@example.com`)))])).toBe("too_many_rows");
-      expect(await errOf(q, `select public.import_subscribers($1,'{"a":1}'::jsonb)`, [t])).toBe("rows_must_be_array");
+      expect(await errOf(q, `select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1')`, [t, JSON.stringify(Array.from({ length: 5001 }, (_, i) => row(t, `u${i}@example.com`)))])).toBe("too_many_rows");
+      expect(await errOf(q, `select public.import_subscribers($1,'{"a":1}'::jsonb,'INTYG-TEST-1')`, [t])).toBe("rows_must_be_array");
       const tags = Array.from({ length: 15 }, (_, i) => `t${i}`);
-      await q.query(`select public.import_subscribers($1,$2::jsonb)`, [t, JSON.stringify([row(t, "manytags@example.com", { tags })])]);
+      await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1')`, [t, JSON.stringify([row(t, "manytags@example.com", { tags })])]);
       expect((await q.query(`select count(*) n from subscriber_tags st join subscribers s on s.id=st.subscriber_id where s.email='manytags@example.com'`)).rows[0].n).toBe("10");
     });
   });
@@ -212,7 +212,7 @@ describe("audit trail hygiene", () => {
   it("no audit row contains an e-mail address after a busy session", async () => {
     const t = await tenant("alfa");
     await as(ADM, async (q) => {
-      await q.query(`select public.import_subscribers($1,$2::jsonb)`, [t, JSON.stringify([{ email: "audit@example.com", hash: H(t, "audit@example.com"), tags: [] }])]);
+      await q.query(`select public.import_subscribers($1,$2::jsonb,'INTYG-TEST-1')`, [t, JSON.stringify([{ email: "audit@example.com", hash: H(t, "audit@example.com"), tags: [] }])]);
       await q.query(`select public.log_list_export($1)`, [t]);
       const rows = (await q.query(`select action, target from audit_log`)).rows;
       expect(rows.length).toBeGreaterThan(2);

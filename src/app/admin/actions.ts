@@ -61,6 +61,11 @@ export async function commitImportAction(_prev: CommitState, form: FormData): Pr
   const { current } = await requireAdminTenant(supabase, user.id, String(form.get("tenant") ?? ""));
   // The admin must tick "this file belongs to <association>". Checked here too, not just in the browser.
   if (String(form.get("confirm_tenant") ?? "") !== current.id) return { error: `Bekräfta att filen hör till ${current.name} innan du importerar.` };
+  // Q3 (c): imported addresses receive campaigns only because the association has attested in writing that the
+  // people gave their addresses themselves (docs/INTYG-CARL.md). The reference is stored in the audit log; the
+  // database refuses an import without one.
+  const attestation = String(form.get("attestation") ?? "").trim();
+  if (form.get("confirm_attest") !== "yes" || attestation.length < 3) return { error: "Ange intygets referens och bekräfta att styrelsen har intygat det skriftligt." };
   let raw: unknown;
   try { raw = JSON.parse(String(form.get("rows") ?? "[]")); } catch { return { error: "Förhandsgranskningen kunde inte läsas. Börja om." }; }
   if (!Array.isArray(raw) || raw.length > MAX_IMPORT_ROWS) return { error: "Ogiltigt innehåll. Börja om." };
@@ -72,7 +77,7 @@ export async function commitImportAction(_prev: CommitState, form: FormData): Pr
     return [{ email: normalizeEmail(r.email), first_name: typeof r.first_name === "string" ? r.first_name : null, tags,
               hash: subscriberHash(master, current.id, r.email) }];
   });
-  const { data, error } = await supabase.rpc("import_subscribers", { p_tenant: current.id, p_rows: rows });
+  const { data, error } = await supabase.rpc("import_subscribers", { p_tenant: current.id, p_rows: rows, p_attestation: attestation });
   if (error) return { error: friendly(error.message) };
   const d = data as { inserted: number; existing: number; suppressed: number };
   return { done: true, inserted: d.inserted, existing: d.existing, suppressed: d.suppressed };
