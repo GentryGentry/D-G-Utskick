@@ -168,3 +168,29 @@ ${opts.bodyHtml || '<p style="color:#777">(Tomt utskick)</p>'}
 <span class="ph">Avregistrera dig från utskick</span> (en personlig länk läggs in i varje mejl när utskicket skickas)</div>
 </div></body></html>`;
 }
+
+/**
+ * The finished mail (M4): the frozen body plus the footer and this recipient's own unsubscribe link (D-026).
+ * Pure. The footer text comes from the association and is escaped. The link is built by us from a signed token.
+ */
+export function mailDocument(opts: { bodyHtml: string; footerText: string; associationName: string; unsubscribeUrl: string }): string {
+  const footer = escapeHtml(cleanText(opts.footerText ?? "").trim()).replace(/\n/g, "<br>");
+  const url = escapeHtml(opts.unsubscribeUrl);
+  return `<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#f3f3f0;color:#1a1a1a;font:16px/1.55 Georgia,"Times New Roman",serif}
+.wrap{max-width:36rem;margin:0 auto;background:#fff;padding:1.5rem 1.5rem 1rem}
+h2{font:700 1.45rem/1.25 Arial,sans-serif;margin:1.2rem 0 .5rem}h3{font:700 1.15rem/1.3 Arial,sans-serif;margin:1.1rem 0 .4rem}
+p{margin:.7rem 0}a{color:#1f4e79}ul,ol{padding-left:1.4rem}
+.foot{border-top:1px solid #ccc;margin-top:1.8rem;padding-top:.9rem;font:13px/1.5 Arial,sans-serif;color:#555;overflow-wrap:anywhere}
+</style></head><body><div class="wrap">
+${opts.bodyHtml}
+<div class="foot">${footer ? `${footer}<br><br>` : ""}Utskick från ${escapeHtml(opts.associationName)}.<br>
+<a href="${url}">Avregistrera dig från utskick</a></div>
+</div></body></html>`;
+}
+
+export function mailText(opts: { bodyText: string; footerText: string; associationName: string; unsubscribeUrl: string }): string {
+  const footer = cleanText(opts.footerText ?? "").trim();
+  return `${opts.bodyText.trimEnd()}\n\n--\n${footer ? `${footer}\n\n` : ""}Utskick från ${cleanText(opts.associationName)}.\nAvregistrera dig från utskick: ${opts.unsubscribeUrl}\n`;
+}
