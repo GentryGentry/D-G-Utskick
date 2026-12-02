@@ -1,4 +1,4 @@
-# Status: var vi är (uppdaterad 23 nov 2026)
+# Status: var vi är (uppdaterad 2 dec 2026)
 
 Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUKTION.md` (hur), `SLUTPRODUKT.md` (vad kunden vill ha efter mötet med Carl), `ARCHITECTURE.md` och `DECISIONS.md` (alla beslut och öppna frågor).
 
@@ -13,21 +13,21 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | 0 Underlag | Klar, godkänd |
 | 1 Grund (schema, RLS, TOTP-inloggning, seed, isoleringstest) | Klar, godkänd, **verifierad mot riktigt Supabase** (åtta manuella tester) |
 | 2 Adresslista (lägg till/redigera/avaktivera/ta bort, taggar, CSV-import i adminvyn, export, "radera helt") | Klar, **godkänd 23 nov** efter manuella test 1–16 i riktigt Supabase |
-| Roller för Alfa + villkor för utskickare (D-031) | **Byggd (migrering 0007) och testad mot Postgres. Inte körd i Supabase.** Carl = utskickare, styrelsen = bara titta, D&G = admin |
-| "Gör redan nu" från SLUTPRODUKT (datamodell) | **Byggd (migrering 0005 och 0006) och testad mot Postgres. Inte körd i Supabase.** |
-| 3 Skriv och förhandsgranska | **Byggd och testad mot Postgres (migrering 0008, D-032). Inte körd i Supabase, inte godkänd.** Inget skickas. Testutskick till egen adress ingår inte (kräver riktig sändning, M5). |
-| Q3 besvarad (c), D-033, migrering 0009 | **Byggd och testad mot Postgres. Inte körd i Supabase.** Importen kräver intygsreferens, mottagare = aktiva adresser med source form/import. Intygsmall: `docs/INTYG-CARL.md` |
-| 4 Skicka och avanmäla | Ej påbörjad (väntar på beslut om hosting, D-005, och på Q2 och Q3) |
+| Roller för Alfa + villkor för utskickare (D-031) | **Klar. Migrering 0007 körd i Supabase 2 dec och manuellt testad.** Carl = utskickare, styrelsen = bara titta, D&G = admin |
+| "Gör redan nu" från SLUTPRODUKT (datamodell) | **Klar (migrering 0005 och 0006).** |
+| 3 Skriv och förhandsgranska | **Klar, manuellt godkänd 2 dec 2026** (migrering 0008, D-032). T8 (villkorsspärr från Skriv utskick) ej testad för hand, täcks av databastester. Inget skickas. |
+| Q3 besvarad (c), D-033, migrering 0009 | **Klar, körd i Supabase 2 dec och testad (T10–T11).** Importen kräver intygsreferens, mottagare = aktiva adresser med source form/import. Intygsmall: `docs/INTYG-CARL.md` |
+| 4 Skicka och avanmäla | **Pågår, plan godkänd 2 dec.** PR A (databasen: migrering 0010 och 0011, köa/pausa/avbryt, dagsgräns) är byggd och testad mot Postgres, **inte körd i Supabase**. PR B (sändmotor, avanmälan) och PR C (skärmar) återstår. Se D-034. |
 | 5 Riktig sändning | Ej påbörjad. SES-ansökan är inte inskickad (utkast i `docs/SES-ANSOKAN.md`) |
 | 6 Hårdgöring | Ej påbörjad |
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
-Tester: 87 enhetstester (`npm test`) och 70 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+Tester: enhetstester (`npm test`) och 84 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
 ## Det som väntar på D&G, i ordning
-1. **Kör migrering `0007_sender_terms.sql`** i Supabase (SQL Editor → New query). Sedan manuellt test som `sender-alfa`: adresslistan ska först visa villkoret, efter "Godkänn" ska listan fungera som förut. Admin ska inte se villkoret.
+1. **Efter att PR A är mergad:** kör `0010_send_statuses.sql` och sedan `0011_queue_campaign.sql` i Supabase (SQL Editor → New query, en fil i taget, 0010 först). Inget i appen ändras förrän PR C.
 2. **Stäm av med Carl:** ska styrelserollen se antalet adresser? Idag ser den ingenting av listan. Inget byggs innan det är avgjort.
-3. **Svara på frågorna Q1–Q7** i `DECISIONS.md`, framför allt **Q3** (vem får ta emot utskick) och **Q5** (vilken plattform hemsidan ligger på) samt hosting (D-005).
+3. **Svara på frågorna Q1–Q7** i `DECISIONS.md` (Q3 är besvarad, D-033), framför allt **Q5** (vilken plattform hemsidan ligger på) samt hosting (D-005).
 4. Skicka in **SES-ansökan** när D&G är redo (kan göras parallellt, tar tid).
 5. Skapa Carls riktiga konto (roll `sender`) först när verktyget går live (D-031).
 
