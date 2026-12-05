@@ -17,15 +17,15 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | "Gör redan nu" från SLUTPRODUKT (datamodell) | **Klar (migrering 0005 och 0006).** |
 | 3 Skriv och förhandsgranska | **Klar, manuellt godkänd 2 dec 2026** (migrering 0008, D-032). T8 (villkorsspärr från Skriv utskick) ej testad för hand, täcks av databastester. Inget skickas. |
 | Q3 besvarad (c), D-033, migrering 0009 | **Klar, körd i Supabase 2 dec och testad (T10–T11).** Importen kräver intygsreferens, mottagare = aktiva adresser med source form/import. Intygsmall: `docs/INTYG-CARL.md` |
-| 4 Skicka och avanmäla | **Pågår, plan godkänd 2 dec.** PR A (databasen, 0010–0011) mergad och körd i Supabase 3 dec. PR B (sändmotor, avanmälan, migrering 0012, D-035) är byggd och testad mot Postgres, **0012 inte körd i Supabase**. PR C (skärmar) återstår. |
+| 4 Skicka och avanmäla | **Byggd, väntar på manuella test T12–T21 (README "Milstolpe 4").** PR A (0010–0011) och PR B (0012) är mergade och körda. PR C (skärmar, migrering 0013, D-036) är byggd och testad mot Postgres och med låtsasdatabas, **0013 inte körd i Supabase**. Inget riktigt mejl skickas (ConsoleProvider). |
 | 5 Riktig sändning | Ej påbörjad. SES-ansökan är inte inskickad (utkast i `docs/SES-ANSOKAN.md`) |
 | 6 Hårdgöring | Ej påbörjad |
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
-Tester: enhetstester (`npm test`) och 84 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+Tester: 147 enhetstester (`npm test`) och 104 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
 ## Det som väntar på D&G, i ordning
-1. **Efter att PR B är mergad:** kör `0012_worker_and_unsubscribe.sql` i Supabase (SQL Editor → New query). 0010 och 0011 är redan körda. Inget i appen ändras förrän PR C.
+1. **Efter att PR C är mergad:** kör `0013_campaign_counts.sql` i Supabase (SQL Editor → New query). 0010–0012 är redan körda. Följ sedan README "Milstolpe 4" (förberedelser och T12–T21).
 2. **Stäm av med Carl:** ska styrelserollen se antalet adresser? Idag ser den ingenting av listan. Inget byggs innan det är avgjort.
 3. **Svara på frågorna Q1–Q7** i `DECISIONS.md` (Q3 är besvarad, D-033), framför allt **Q5** (vilken plattform hemsidan ligger på) samt hosting (D-005).
 4. Skicka in **SES-ansökan** när D&G är redo (kan göras parallellt, tar tid).

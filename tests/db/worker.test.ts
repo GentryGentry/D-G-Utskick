@@ -294,3 +294,42 @@ describe("these functions are for the server only", () => {
     }
   });
 });
+
+describe("claim_recipients (migration 0013): skipped rows do not use up the batch", () => {
+  it("hands out p_limit eligible rows even when the first rows in line are all skipped", async () => {
+    const subs = [...Array.from({ length: 12 }, (_, i) => ({ email: `gone${i}@example.com`, status: "unsubscribed" })),
+                  ...Array.from({ length: 5 }, (_, i) => ({ email: `ok${i}@example.com` }))];
+    const w = await world(subs, { frozen: true });
+    await q(`update campaign_recipients set updated_at = now() - interval '1 hour' where subscriber_id = any($1::uuid[])`, [w.subIds.slice(0, 12)]);   // skipped ones come first
+    const got = await serviceDb().rpc<any[]>("claim_recipients", { p_limit: 5 });
+    expect(got).toHaveLength(5);
+    expect(await statuses(w.campaigns[0])).toEqual({ sending: 5, skipped: 12 });
+  });
+});
+
+describe("campaign_recipient_counts (migration 0013)", () => {
+  const sql = `select * from public.campaign_recipient_counts($1)`;
+  it("gives members of the association (staff and board) numbers per status, and nothing about other associations", async () => {
+    const a = await world([{ email: "a@example.com" }, { email: "b@example.com" }, { email: "c@example.com" }], { frozen: true });
+    const other = await world([{ email: "o@example.com" }], { frozen: true });
+    await q(`update campaign_recipients set status='sent' where subscriber_id=$1`, [a.subIds[0]]);
+    await q(`update campaign_recipients set status='skipped' where subscriber_id=$1`, [a.subIds[1]]);
+    await q(`insert into memberships (user_id, tenant_id, role) values ($1,$2,'sender'), ($3,$2,'board_viewer')`, [USERS.senderBeta, a.t, USERS.boardAlfa]);
+    for (const sub of [USERS.senderBeta, USERS.boardAlfa]) {
+      await as({ sub, aal: "aal2" }, async (c) => {
+        const rows = (await c.query(sql, [a.t])).rows;
+        const by = Object.fromEntries(rows.map((r: any) => [r.status, r.n]));
+        expect(by).toEqual({ sent: 1, skipped: 1, queued: 1 });
+        expect(rows.every((r: any) => r.campaign_id === a.campaigns[0])).toBe(true);
+        expect(Object.keys(rows[0]).sort()).toEqual(["campaign_id", "n", "status"]);   // numbers only
+        expect((await c.query(`select * from public.campaign_recipient_counts($1,$2)`, [a.t, other.campaigns[0]])).rows).toEqual([]);   // another association's campaign id gives nothing
+      });
+    }
+    await q(`delete from memberships where tenant_id=$1`, [a.t]);
+  });
+  it("refuses strangers, members of another association and anonymous callers", async () => {
+    const a = await world([{ email: "a@example.com" }], { frozen: true });
+    for (const actor of [{ sub: USERS.senderNone, aal: "aal2" as const }, { sub: USERS.senderBeta, aal: "aal2" as const }, { role: "anon" as const }])
+      await as(actor, async (c) => expect(await rejects(c, sql, [a.t])).toBe(true));
+  });
+});

@@ -58,7 +58,8 @@ export default async function PreviewCampaign({ params, searchParams }: { params
         style={{ width: mobile ? 375 : "100%", maxWidth: "100%", height: 640, border: "1px solid var(--line)", borderRadius: 6, background: "#fff" }} />
       <p className="muted">Länkarna fungerar inte i förhandsgranskningen, med flit. Avregistreringslänken skapas för varje mottagare när utskicket skickas.</p>
       <details><summary>Textversion (för mejlprogram utan HTML)</summary><pre style={{ whiteSpace: "pre-wrap" }}>{body.text || "(tom)"}</pre></details>
-      {staff && <p><button type="button" disabled title="Byggs i nästa steg">Skicka (byggs i nästa steg)</button></p>}
+      {staff && c.status === "draft" && <p><Link className="btn" href={`/app/campaigns/${c.id}/confirm?tenant=${current.id}`}>Gå vidare och köa utskicket</Link></p>}
+      {c.status !== "draft" && <p><Link href={`/app/campaigns/${c.id}/status?tenant=${current.id}`}>Visa utskickets läge</Link></p>}
     </>
   );
 }
