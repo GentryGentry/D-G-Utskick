@@ -18,7 +18,7 @@ export default async function EditCampaign({ params, searchParams }: { params: P
     <>
       <nav className="top"><Link href={`/app/campaigns?tenant=${current.id}`}>← Utskick</Link></nav>
       <h1>Skriv utskick</h1>
-      <p className="muted">Förening: <strong>{current.name}</strong>. Det här är ett utkast. Inget skickas.</p>
+      <p className="muted">Förening: <strong>{current.name}</strong>. Det här är ett utkast. Inget skickas förrän du köar det och bekräftar.</p>
       {sp.msg && NOTICE[sp.msg] && <p className="notice" role="status">{NOTICE[sp.msg]}</p>}
       {sp.err && <p className="error" role="alert">{friendly(sp.err)}</p>}
       <form action={saveDraftAction}>

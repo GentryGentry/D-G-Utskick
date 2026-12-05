@@ -19,7 +19,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <ul className="nav">
             <li>{canManage(current.role) ? <Link href={`/app/list${q}`}>Adresslista</Link> : <>Adresslista <span className="muted">(inte för din roll)</span></>}</li>
             <li><Link href={`/app/campaigns${q}`}>{canManage(current.role) ? "Skriv utskick" : "Utskick (utkast)"}</Link></li>
-            <li>Historik <span className="muted">(kommer senare)</span></li>
+            <li><Link href={`/app/campaigns${q}`}>Historik</Link></li>
             {isAdmin && <li><Link href={`/admin${q}`}>D&amp;G administration</Link></li>}
           </ul>
         </>

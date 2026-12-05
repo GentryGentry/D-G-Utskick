@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireFullAuth } from "@/lib/auth";
 import { requireTenant } from "@/lib/tenant";
 import { MAX_SOURCE, cleanSubject, cleanText } from "@/lib/campaign-render";
+import { confirmMatches } from "@/lib/campaign-stats";
 
 const to = (tenant: string, path: string, key?: "msg" | "err", value?: string) =>
   redirect(`${path}?tenant=${encodeURIComponent(tenant)}${key ? `&${key}=${encodeURIComponent(value ?? "")}` : ""}`);
@@ -42,4 +43,38 @@ export async function deleteDraftAction(form: FormData) {
   if (error) return to(current.id, "/app/campaigns", "err", error.message);
   if (!data?.length) return to(current.id, "/app/campaigns", "err", "draft_not_found");
   to(current.id, "/app/campaigns", "msg", "draft_deleted");
+}
+
+/**
+ * Queues a campaign. The sender has seen a number on the confirmation page and typed it. Three things must agree:
+ * what they typed, what the page showed (hidden field) and what the database counts right now. The database makes
+ * the final decision in one transaction (queue_campaign): staff, accepted terms, two-step login, daily limit,
+ * and "the list did not change". Nothing is sent here: the worker sends (D-035).
+ */
+export async function queueCampaignAction(form: FormData) {
+  const { supabase, user } = await requireFullAuth();
+  const { current } = await requireTenant(supabase, user.id, String(form.get("tenant") ?? ""));
+  const id = String(form.get("id") ?? "");
+  const confirm = `/app/campaigns/${encodeURIComponent(id)}/confirm`;
+  const shown = Number(String(form.get("expected") ?? ""));
+  if (!Number.isInteger(shown) || shown <= 0) return to(current.id, confirm, "err", "bad_count");
+  if (!confirmMatches(form.get("typed"), shown)) return to(current.id, confirm, "err", "confirm_mismatch");
+  const { data, error } = await supabase.rpc("queue_campaign", { p_tenant: current.id, p_campaign: id, p_expected_count: shown });
+  if (error) return to(current.id, confirm, "err", error.message);
+  const already = (data as { already_queued?: boolean } | null)?.already_queued === true;
+  to(current.id, `/app/campaigns/${encodeURIComponent(id)}/status`, "msg", already ? "already_queued" : "queued");
+}
+
+/** Pause, resume or cancel. Cancelling is final, so it needs its own tick box. */
+export async function setCampaignStateAction(form: FormData) {
+  const { supabase, user } = await requireFullAuth();
+  const { current } = await requireTenant(supabase, user.id, String(form.get("tenant") ?? ""));
+  const id = String(form.get("id") ?? "");
+  const action = String(form.get("action") ?? "");
+  const status = `/app/campaigns/${encodeURIComponent(id)}/status`;
+  if (!["pause", "resume", "cancel"].includes(action)) return to(current.id, status, "err", "bad_state");
+  if (action === "cancel" && form.get("confirm_cancel") !== "yes") return to(current.id, status, "err", "confirm_cancel");
+  const { error } = await supabase.rpc("set_campaign_state", { p_campaign: id, p_action: action });
+  if (error) return to(current.id, status, "err", error.message);
+  to(current.id, status, "msg", action === "pause" ? "paused" : action === "resume" ? "resumed" : "cancelled");
 }
