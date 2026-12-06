@@ -24,12 +24,16 @@ jobs:
             echo "::error::Secrets SUPABASE_URL och/eller SUPABASE_ANON_KEY saknas"
             exit 1
           fi
-          # Svaret kastas (-o /dev/null): inget innehåll loggas, bara statuskoden.
-          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 5 \
+          # Svaret sparas i en temporärfil. Vid HTTP 200 kastas det (ingen data loggas).
+          # Vid fel skrivs Supabases felmeddelande ut (innehåller ingen data) för felsökning.
+          body=$(mktemp)
+          status=$(curl -sS -o "$body" -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 5 \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
             "${SUPABASE_URL%/}/rest/v1/keepalive?select=id&limit=1")
           echo "Supabase svarade HTTP ${status}"
           if [ "$status" != "200" ]; then
+            echo "Felmeddelande från Supabase:"
+            head -c 500 "$body"; echo
             echo "::error::Förväntade HTTP 200 men fick ${status}. Har supabase/keepalive.sql körts?"
             exit 1
           fi
