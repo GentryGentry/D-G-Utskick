@@ -1,4 +1,4 @@
-# Status: var vi är (uppdaterad 2 dec 2026)
+# Status: var vi är (uppdaterad 6 dec 2026)
 
 Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUKTION.md` (hur), `SLUTPRODUKT.md` (vad kunden vill ha efter mötet med Carl), `ARCHITECTURE.md` och `DECISIONS.md` (alla beslut och öppna frågor).
 
@@ -17,15 +17,15 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | "Gör redan nu" från SLUTPRODUKT (datamodell) | **Klar (migrering 0005 och 0006).** |
 | 3 Skriv och förhandsgranska | **Klar, manuellt godkänd 2 dec 2026** (migrering 0008, D-032). T8 (villkorsspärr från Skriv utskick) ej testad för hand, täcks av databastester. Inget skickas. |
 | Q3 besvarad (c), D-033, migrering 0009 | **Klar, körd i Supabase 2 dec och testad (T10–T11).** Importen kräver intygsreferens, mottagare = aktiva adresser med source form/import. Intygsmall: `docs/INTYG-CARL.md` |
-| 4 Skicka och avanmäla | **Byggd, väntar på manuella test T12–T21 (README "Milstolpe 4").** PR A (0010–0011) och PR B (0012) är mergade och körda. PR C (skärmar, migrering 0013, D-036) är byggd och testad mot Postgres och med låtsasdatabas, **0013 inte körd i Supabase**. Inget riktigt mejl skickas (ConsoleProvider). |
+| 4 Skicka och avanmäla | **Klar, manuellt godkänd 6 dec 2026** (tester T12–T21, inga fel i koden). PR A–C och setup-fixen är mergade, migrering 0010–0013 körda i Supabase (D-034–D-036). Inget riktigt mejl skickas (ConsoleProvider, mejl blir filer i `.outbox`). Se "Kända småsaker" nedan. |
 | 5 Riktig sändning | Ej påbörjad. SES-ansökan är inte inskickad (utkast i `docs/SES-ANSOKAN.md`) |
 | 6 Hårdgöring | Ej påbörjad |
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
-Tester: 147 enhetstester (`npm test`) och 104 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+Tester: 150 enhetstester (`npm test`) och 104 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
 ## Det som väntar på D&G, i ordning
-1. **Efter att PR C är mergad:** kör `0013_campaign_counts.sql` i Supabase (SQL Editor → New query). 0010–0012 är redan körda. Följ sedan README "Milstolpe 4" (förberedelser och T12–T21).
+1. **M5 kräver två saker:** godkänd M4 (klar) och en inskickad SES-ansökan. Gör ansökan parallellt, den tar tid.
 2. **Stäm av med Carl:** ska styrelserollen se antalet adresser? Idag ser den ingenting av listan. Inget byggs innan det är avgjort.
 3. **Svara på frågorna Q1–Q7** i `DECISIONS.md` (Q3 är besvarad, D-033), framför allt **Q5** (vilken plattform hemsidan ligger på) samt hosting (D-005).
 4. Skicka in **SES-ansökan** när D&G är redo (kan göras parallellt, tar tid).
@@ -33,6 +33,15 @@ Tester: 147 enhetstester (`npm test`) och 104 databastester (`npm run test:db`, 
 
 ## Nästa steg för Claude när Thomas har godkänt M2
 Milstolpe 3 (skriv och förhandsgranska). **Regel:** brödtexten lagras utan sidfot och avanmälningslänk (D-026). Därefter M4 med de nya statusarna enligt Q2. F1–F5 byggs först när Thomas säger till, i ordningen F1, F2 (efter F1), F4 (före M4), F3, F5.
+
+## Go-live-lista (M5)
+- Sågenvägens dagsgräns ska vara **200** (beslut Allen 3 dec). Standard 100 behålls. Sätts per förening: `update public.tenants set daily_send_limit = 200 where slug = '<slug>';`
+- Test av avanmälan med riktig mejlleverans, bounce/complaint via SNS och riktig avsändardomän hör till M5.
+
+## Kända småsaker efter M4-testerna (inga fel, kosmetik)
+1. Listan "Historik" visar inte "Hoppades över". Ett utskick med 119 mottagare och 118 skickade ser ut att sakna en, förklaringen syns bara på "Visa läge".
+2. Den gröna rutan "Utskicket är köat…" ligger kvar på statussidan efter att utskicket skickats, eftersom adressen från köningen laddas om.
+3. README:s siffror (114 mottagare) gäller en nyseedad databas. Allens databas gav 119. T13 ska göras så att den andra fliken öppnas **innan** man köar i den första.
 
 ## Fakta som är lätta att tappa bort
 - **Repo:** `GentryGentry/D-G-Utskick`, gren `claude/vibrant-carson-kku6ib` (ingen `main`). Ändringar går via pull requests.
