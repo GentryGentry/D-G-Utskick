@@ -1,7 +1,8 @@
 // Helpers for the local development scripts (never used by the app itself). Pure, so they can be unit tested.
 import { randomBytes } from "node:crypto";
 
-/** Reads KEY=value lines. Ignores comments and blank lines. Strips one pair of surrounding quotes. */
+/** Reads KEY=value lines the way Next.js (dotenv) does, because that is what decides what the app really sees.
+ *  A value that is only a comment ("KEY=    # explanation", as in .env.example) is EMPTY, not the comment text. */
 export function parseEnv(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const raw of text.split(/\r?\n/)) {
@@ -11,9 +12,10 @@ export function parseEnv(text: string): Record<string, string> {
     if (eq < 1) continue;
     const key = line.slice(0, eq).trim();
     let value = line.slice(eq + 1).trim();
-    if (/^(['"]).*\1$/.test(value) && value.length >= 2) value = value.slice(1, -1);
-    else value = value.replace(/\s+#.*$/, "");
-    out[key] = value;
+    const quoted = /^(['"`])([\s\S]*)\1/.exec(value);
+    if (quoted) value = quoted[2];
+    else value = value.replace(/(^|\s)#.*$/, "").trim();
+    out[key] = value;     // a later line wins over an earlier one, like in dotenv
   }
   return out;
 }
