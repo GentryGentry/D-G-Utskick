@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { maskEmail } from "../email";
+import { createSesProvider } from "./ses-provider";
 
 // The only thing the worker knows about sending. SES and Brevo come later (M5, M6) behind the same interface.
 
@@ -61,7 +62,8 @@ export class FakeProvider implements EmailProvider {
   }
 }
 
-export function createProvider(name: string | undefined): EmailProvider {
+export function createProvider(name: string | undefined, env: Record<string, string | undefined> = process.env): EmailProvider {
   if (!name || name === "console") return new ConsoleProvider();
-  throw new Error(`EMAIL_PROVIDER "${name}" is not available yet (real sending arrives in milestone 5)`);
+  if (name === "ses") return createSesProvider(env);
+  throw new Error(`EMAIL_PROVIDER "${name}" is not available`);
 }

@@ -18,11 +18,11 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | 3 Skriv och förhandsgranska | **Klar, manuellt godkänd 2 dec 2026** (migrering 0008, D-032). T8 (villkorsspärr från Skriv utskick) ej testad för hand, täcks av databastester. Inget skickas. |
 | Q3 besvarad (c), D-033, migrering 0009 | **Klar, körd i Supabase 2 dec och testad (T10–T11).** Importen kräver intygsreferens, mottagare = aktiva adresser med source form/import. Intygsmall: `docs/INTYG-CARL.md` |
 | 4 Skicka och avanmäla | **Klar, manuellt godkänd 6 dec 2026** (tester T12–T21, inga fel i koden). PR A–C och setup-fixen är mergade, migrering 0010–0013 körda i Supabase (D-034–D-036). Inget riktigt mejl skickas (ConsoleProvider, mejl blir filer i `.outbox`). Se "Kända småsaker" nedan. |
-| 5 Riktig sändning | Ej påbörjad. SES-ansökan är inte inskickad (utkast i `docs/SES-ANSOKAN.md`) |
+| 5 Riktig sändning | **Pågår (12 dec 2026).** Provdeploy på Hostinger klar: appen körs på `https://utskick.danielssongentry.se` (Web Apps, Node 22, `next build --webpack`, `next.config.mjs`). SES-identitet `utskick.danielssongentry.se` skapad i eu-north-1 (sandbox), DNS inlagd, verifiering väntar. Del A byggd (D-037): SesProvider, SNS-webhook, migrering 0014, `supabase/ops/worker-cron.sql`. Kvar: Allens AWS-steg (SNS, konfigurationsset, IAM-nyckel), SNS-prenumeration, migrering 0014 + cron i Supabase, leveranstest (`docs/LEVERANSTEST.md`), SES-ansökan (inte inskickad, `docs/SES-ANSOKAN.md`), uppgradera AWS från Free plan före go-live |
 | 6 Hårdgöring | Ej påbörjad |
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
-Tester: 150 enhetstester (`npm test`) och 104 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+Tester: 167 enhetstester (`npm test`) och 121 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
 ## Det som väntar på D&G, i ordning
 1. **M5 kräver två saker:** godkänd M4 (klar) och en inskickad SES-ansökan. Gör ansökan parallellt, den tar tid.
