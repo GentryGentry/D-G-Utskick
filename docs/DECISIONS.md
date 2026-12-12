@@ -198,6 +198,13 @@ Täcks av isoleringstestet (utan godkännande: kan inte lägga till eller ändra
 - **Dagsgräns i dev-databasen:** Alfa 500 och Beta 100 (från seed), inte 100 för båda. Sågenvägen ska ha 200 när föreningen skapas (Allen, 3 dec 2026): `update public.tenants set daily_send_limit = 200 where slug = '<slug>';`
 - **Kända luckor:** skärmarna är testade med en låtsasdatabas i enhetstester men inte körda mot riktiga Supabase av mig. Det görs i manuella testerna T12–T21.
 
+## D-037 Milstolpe 5, del A: riktig sändning via SES, och studs/klagomål via SNS (förslag 12 dec 2026, gäller när Allen mergar)
+- `SesProvider` (SES v2, eu-north-1, krav på EU-region i koden). En mejlrad får bara status "sent" om SES gav ett MessageId. Förnekade anrop (till exempel MessageRejected) ger "rejected". Allt osäkert (nätverk, timeout) kastas och blir "unknown" som förut, aldrig automatisk omsändning (D-002). Taggen `recipient_id` följer med varje mejl (D-003).
+- Webhook `POST /api/webhooks/ses`: SNS-signatur verifieras (certifikatadress måste vara https och sns.<region>.amazonaws.com, signaturversion 1 och 2), `TopicArn` måste vara vårt eget, prenumerationsbekräftelse godtas bara för en signerad Amazon-adress. Fel som SNS ska försöka om ger 5xx, ogiltigt eller förfalskat ger 4xx.
+- Migrering 0014 `apply_provider_event` (bara service role): hård studs och klagomål ger mottagarstatus, personstatus, spärrlista och att väntande mejl till personen hoppas över. "Undetermined" studs behandlas som hård. Mjuk studs loggas bara. Idempotent, status går aldrig bakåt. `provider_events` sparar en sanerad nyttolast utan adresser.
+- Schemaläggning av arbetaren ligger i `supabase/ops/worker-cron.sql`, inte som migrering, eftersom `pg_cron`/`pg_net` saknas i testdatabasen och hemligheter inte får ligga i repot. Körs för hand en gång per Supabase-projekt.
+- Inte klart i del A: leveranstest (`docs/LEVERANSTEST.md`), testutskick till egen adress, avaktivering efter upprepad mjuk studs, SES produktionsansökan.
+
 ## Öppna frågor till Thomas (kräver svar innan respektive funktion byggs)
 **Q1. Gallring efter 90 dagar mot historiken.** F2 säger att mottagarrader gallras efter 90 dagar och att summorna sparas. Men F1 ("Visa vilka") och historiken i M4 bygger på mottagarraderna. Vi behöver sparade summor per utskick *innan* gallringen körs (en `campaign_stats`-tabell eller kolumner på `campaigns`), annars försvinner "nådde X av Y" för gamla utskick. Det finns inte i listan "Gör redan nu", så jag har inte byggt det. Föreslår att det byggs med F1. Bekräfta också att "Visa vilka" bara behöver fungera de första 90 dagarna.
 
