@@ -44,7 +44,11 @@ export async function runWorkerOnce(deps: {
         const out = await provider.send(mail);
         if (out.ok) { status = "sent"; messageId = out.messageId; }
         else status = "rejected";                       // provider refused, nothing went out
-      } catch { status = "unknown"; }                   // we cannot know. Never retried automatically.
+      } catch (e) {
+        // Error NAME only (for example AccessDenied): never the message, which can contain an address.
+        console.error(`[worker] provider threw (${e instanceof Error ? e.name : "unknown"}), recorded as unknown`);
+        status = "unknown";                             // we cannot know. Never retried automatically.
+      }
     }
     res[status === "sent" ? "sent" : status]++;
     try { await db.rpc("complete_recipient", { p_id: row.recipient_id, p_status: status, p_message_id: messageId }); }
