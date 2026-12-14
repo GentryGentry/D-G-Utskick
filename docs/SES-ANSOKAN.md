@@ -15,7 +15,7 @@ Svara på engelska. Byt `<...>`. Ta inte med riktiga adresser i ansökan.
 >
 > Opt-out: every email contains a visible unsubscribe link and the `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` headers (RFC 8058). Unsubscribe takes effect immediately and the address is suppressed for that association.
 >
-> Bounces and complaints: we subscribe to SES event notifications through SNS (configuration set with Bounce, Complaint and Delivery events). Hard bounces and complaints add the address to a per-tenant suppression list immediately and it is never mailed again. Soft bounces are counted and the address is deactivated after repeated failures.
+> Bounces and complaints: we subscribe to SES event notifications through SNS (configuration set with Bounce, Complaint and Delivery events). Hard bounces and complaints add the address to a per-tenant suppression list immediately and it is never mailed again. Soft bounces are recorded and monitored.
 >
 > Sending domain: `utskick.danielssongentry.se` with Easy DKIM, a custom MAIL FROM domain, SPF and a DMARC policy. We do not use open or click tracking.
 >
