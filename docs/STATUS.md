@@ -1,4 +1,4 @@
-# Status: var vi är (uppdaterad 6 dec 2026)
+# Status: var vi är (uppdaterad 16 dec 2026)
 
 Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUKTION.md` (hur), `SLUTPRODUKT.md` (vad kunden vill ha efter mötet med Carl), `ARCHITECTURE.md` och `DECISIONS.md` (alla beslut och öppna frågor).
 
@@ -23,6 +23,8 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 | F1–F5 (SLUTPRODUKT) | **Ej byggda, avsiktligt.** Thomas säger till när. Öppna frågor Q1–Q7 i `DECISIONS.md` |
 
 Tester: 167 enhetstester (`npm test`) och 121 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
+
+**16 dec 2026: Brevo-reserv byggd (PR, ej mergad, D-038).** `BrevoProvider`, `/api/webhooks/brevo` och 12 nya enhetstester med falsk Brevo. SES-koden är orörd. AWS nekade SES-produktionsåtkomst 16 dec, omprövning pågår. Inget är testat mot riktiga Brevo ännu, se `docs/LEVERANSTEST-BREVO.md`. Tester: 179 enhetstester och 121 databastester passerar.
 
 ## Det som väntar på D&G, i ordning
 1. **M5 kräver två saker:** godkänd M4 (klar) och en inskickad SES-ansökan. Gör ansökan parallellt, den tar tid.
