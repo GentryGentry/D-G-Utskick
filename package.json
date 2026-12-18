@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",
     "seed": "tsx scripts/seed.ts",
+    "brevo:webhook": "tsx scripts/brevo-webhook.ts",
     "setup:worker-env": "tsx scripts/setup-worker-env.ts",
     "worker:run": "tsx scripts/worker-run.ts",
     "outbox:link": "tsx scripts/outbox-link.ts"
