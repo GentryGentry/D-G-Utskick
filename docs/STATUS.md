@@ -24,7 +24,7 @@ Läs den här filen först när arbetet återupptas. Den bygger på `BYGGINSTRUK
 
 Tester: 167 enhetstester (`npm test`) och 121 databastester (`npm run test:db`, startar en lokal Postgres 16). Alla passerar. Databastesterna inkluderar mutationstester som försvagar varje policy och vakt och kräver att testsviten blir röd.
 
-**16 dec 2026: Brevo-reserv byggd (PR, ej mergad, D-038).** `BrevoProvider`, `/api/webhooks/brevo` och 12 nya enhetstester med falsk Brevo. SES-koden är orörd. AWS nekade SES-produktionsåtkomst 16 dec, omprövning pågår. Inget är testat mot riktiga Brevo ännu, se `docs/LEVERANSTEST-BREVO.md`. Tester: 179 enhetstester och 121 databastester passerar.
+**18 dec 2026: AWS nekade SES en andra gång. Brevo är nu huvudspåret; Allen följer `docs/BREVO-SETUP.md`, steg 0 (fråga Brevo om massutskick via transaktions-API) först.** Skript `npm run brevo:webhook` skapar webhooken. **16 dec 2026: Brevo byggd (PR #19 mergad, D-038).** `BrevoProvider`, `/api/webhooks/brevo` och 12 nya enhetstester med falsk Brevo. SES-koden är orörd. AWS nekade SES-produktionsåtkomst 16 dec, omprövning pågår. Inget är testat mot riktiga Brevo ännu, se `docs/LEVERANSTEST-BREVO.md`. Tester: 179 enhetstester och 121 databastester passerar.
 
 ## Det som väntar på D&G, i ordning
 1. **M5 kräver två saker:** godkänd M4 (klar) och en inskickad SES-ansökan. Gör ansökan parallellt, den tar tid.
