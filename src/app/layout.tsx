@@ -11,14 +11,7 @@ export const metadata: Metadata = { title: "D&G Utskick", robots: { index: false
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sv">
-      <body>
-        <header className="site">
-          <span className="mark">D<span>&amp;</span>G</span>
-          <span className="tag">Utskick</span>
-        </header>
-        <main className="wide">{children}</main>
-        <footer className="site">danielssongentry.se</footer>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
