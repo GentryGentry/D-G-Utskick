@@ -205,7 +205,7 @@ Täcks av isoleringstestet (utan godkännande: kan inte lägga till eller ändra
 - Schemaläggning av arbetaren ligger i `supabase/ops/worker-cron.sql`, inte som migrering, eftersom `pg_cron`/`pg_net` saknas i testdatabasen och hemligheter inte får ligga i repot. Körs för hand en gång per Supabase-projekt.
 - Inte klart i del A: leveranstest (`docs/LEVERANSTEST.md`), testutskick till egen adress, avaktivering efter upprepad mjuk studs, SES produktionsansökan.
 
-## D-038 Brevo som reservleverantör bakom EmailProvider (förslag 16 dec 2026, gäller när Allen mergar)
+## D-038 Brevo bakom EmailProvider (förslag 16 dec 2026, uppdaterad 18 dec: nu det spår vi bygger på)
 - Bakgrund: AWS nekade SES-produktionsåtkomst 16 dec (omprövning pågår). Reserven enligt D-005/beslutsloggen är Brevo (franskt bolag, EU).
 - **Rent tillägg.** `SesProvider`, SNS-webhooken, migrering 0014 och standardvärdet (`console`) är orörda. `EMAIL_PROVIDER=ses` beter sig exakt som före. Den enda ändringen i befintlig kod är en rad i `createProvider` (`brevo`), som tidigare kastade ett fel.
 - `BrevoProvider` (`POST https://api.brevo.com/v3/smtp/email`, header `api-key`). Samma löfte som SES (D-002): "sent" bara vid 2xx **och** ett messageId; 4xx (utom 408) = "rejected" (inget gick iväg); allt annat (nätverk, timeout, 5xx, 408, 2xx utan id) kastas och blir "unknown", aldrig omsändning. Brevos messageId (`<id@domän>`) sparas utan vinkelparenteser, både här och i webhooken. Mottagarens `recipient_id` skickas som Brevo-tagg (D-003).
@@ -213,6 +213,8 @@ Täcks av isoleringstestet (utan godkännande: kan inte lägga till eller ändra
 - Översättning till samma `apply_provider_event` som SES: `delivered`→leverans, `hard_bounce`→hård studs, `soft_bounce`→bara loggad, `spam`→klagomål, `blocked`/`invalid_email`→avvisad. Allt annat ignoreras. Adressen i Brevos nyttolast kastas direkt (regel 3).
 - Känd begränsning: `apply_provider_event` skriver `provider='ses'` i `provider_events` för alla händelser. Brevo-händelser märks `provider: "brevo"` i den sparade nyttolasten. Etiketten rättas först om Brevo blir den riktiga leverantören (egen migrering), för att inte röra SES-vägen nu.
 - **Overifierat** (kan bara avgöras med ett riktigt Brevo-konto, se `docs/LEVERANSTEST-BREVO.md`): att Brevo släpper igenom `List-Unsubscribe` och `List-Unsubscribe-Post` via `headers` (dokumentationen nämner inga begränsningar men visar inget exempel); att webhookens `message-id` har samma format som svaret vid sändning; att Brevo accepterar mottagare som inte ligger som kontakter; Brevos gränser (gratis 300/dag), eget MAIL FROM/return-path; exakt fältnamn för tidsstämpel. Om headers inte släpps igenom är det en **blockerare** för riktig sändning (avanmälan i ett klick krävs av Gmail/Yahoo för bulk).
+- **18 dec:** AWS nekade SES-produktionsåtkomst en andra gång (case 179604918200493, inget skäl, "kan skicka ny ansökan i framtiden"). Brevo är nu huvudspåret, SES ligger kvar som alternativ om en ny ansökan godkänns senare.
+- **Risk, avgörs före riktig sändning:** Brevos hjälpsida säger att nyhetsbrev och massutskick ska gå via Campaigns, inte transaktions-API:t. Skriftligt besked från Brevo krävs (`docs/BREVO-SETUP.md`, steg 0). Blir svaret "Campaigns" byggs sändningen om eller leverantören byts.
 - Vilken leverantör som körs styrs av `EMAIL_PROVIDER` (`ses` | `brevo` | `console`).
 
 ## Öppna frågor till Thomas (kräver svar innan respektive funktion byggs)
