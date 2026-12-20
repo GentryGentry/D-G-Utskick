@@ -55,7 +55,7 @@ export default async function PreviewCampaign({ params, searchParams }: { params
         <Link href={`${base}&view=mobile`}>{mobile ? <strong>Mobilvy</strong> : "Mobilvy"}</Link>
       </p>
       <iframe title="Förhandsgranskning av utskicket" sandbox="" srcDoc={doc}
-        style={{ width: mobile ? 375 : "100%", maxWidth: "100%", height: 640, border: "1px solid var(--line)", borderRadius: 6, background: "#fff" }} />
+        style={{ width: mobile ? 375 : "100%", maxWidth: "100%", height: 640, border: "1px solid var(--line)", borderRadius: 0, background: "#fff" }} />
       <p className="muted">Länkarna fungerar inte i förhandsgranskningen, med flit. Avregistreringslänken skapas för varje mottagare när utskicket skickas.</p>
       <details><summary>Textversion (för mejlprogram utan HTML)</summary><pre style={{ whiteSpace: "pre-wrap" }}>{body.text || "(tom)"}</pre></details>
       {staff && c.status === "draft" && <p><Link className="btn" href={`/app/campaigns/${c.id}/confirm?tenant=${current.id}`}>Gå vidare och köa utskicket</Link></p>}
