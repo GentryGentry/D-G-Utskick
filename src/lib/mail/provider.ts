@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { maskEmail } from "../email";
 import { createSesProvider } from "./ses-provider";
 import { createBrevoProvider } from "./brevo-provider";
+import { createLettermintProvider } from "./lettermint-provider";
 
 // The only thing the worker knows about sending. SES and Brevo come later (M5, M6) behind the same interface.
 
@@ -67,5 +68,6 @@ export function createProvider(name: string | undefined, env: Record<string, str
   if (!name || name === "console") return new ConsoleProvider();
   if (name === "ses") return createSesProvider(env);
   if (name === "brevo") return createBrevoProvider(env);
+  if (name === "lettermint") return createLettermintProvider(env);
   throw new Error(`EMAIL_PROVIDER "${name}" is not available`);
 }
