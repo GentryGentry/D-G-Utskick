@@ -55,7 +55,7 @@ export default async function CampaignStatus({ params, searchParams }: { params:
           {summary.adds_up
             ? <p className="muted">Siffrorna går ihop: varje mottagare är i exakt ett läge.</p>
             : <p className="error" role="alert">Siffrorna går inte ihop ({summary.total} av {summary.expected}). Kontakta D&amp;G innan du litar på dem.</p>}
-          <p className="muted">Inga adresser visas här. &quot;Skickade&quot; betyder att mejlet lämnat vårt system. Besked om leverans kommer först när riktig sändning är på plats.</p>
+          <p className="muted">Inga adresser visas här. &quot;Skickade&quot; betyder att mejlet lämnat vårt system. "Levererade" betyder att mottagarens mejlserver tog emot det. Siffrorna uppdateras av sig själva, ofta inom någon minut.</p>
         </>
       )}
 

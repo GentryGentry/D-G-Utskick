@@ -18,6 +18,7 @@ export default function SideNav({ tenants, isAdmin, email, logout }: {
     { href: `/app${q}`, label: "Start", on: path === "/app" },
     { href: `/app/campaigns${q}`, label: staff ? "Utskick" : "Utskick (utkast)", on: path.startsWith("/app/campaigns") },
     { href: `/app/list${q}`, label: "Adresslista", on: path.startsWith("/app/list"), hide: !staff },
+    { href: `/app/hjalp${q}`, label: "Hjälp", on: path.startsWith("/app/hjalp") },
     { href: `/admin${q}`, label: "D&G administration", on: path.startsWith("/admin"), hide: !isAdmin },
   ];
   return (

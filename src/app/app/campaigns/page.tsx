@@ -20,7 +20,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
     <>
       <nav className="top"><Link href={`/app?tenant=${current.id}`}>← Start</Link></nav>
       <h1>Utskick: {current.name}</h1>
-      <p className="muted">Här skriver du utskick, förhandsgranskar dem, köar dem och följer hur det gick. Tjänsten är i testläge: inga riktiga mejl skickas än.</p>
+      <p className="muted">Här skriver du utskick, förhandsgranskar dem, köar dem och följer hur det gick. Osäker på något? Se <Link href={`/app/hjalp?tenant=${current.id}`}>Hjälp</Link>.</p>
       {sp.msg && NOTICE[sp.msg] && <p className="notice" role="status">{NOTICE[sp.msg]}</p>}
       {sp.err && <p className="error" role="alert">{friendly(sp.err)}</p>}
       {staff && (
