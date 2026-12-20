@@ -3,7 +3,7 @@ import type { SesEventKind } from "./ses-events";
 // Turns one Lettermint webhook (docs: lettermint.co/docs/platform/webhooks) into the same address-free record that
 // apply_provider_event takes for SES. data.recipient is dropped here: it never reaches our tables or logs (rule 3).
 //   message.delivered -> delivery | message.hard_bounced -> bounce_hard | message.soft_bounced -> bounce_soft
-//   message.spam_complaint -> complaint | message.failed, message.policy_rejected -> reject (never delivered, no suppression)
+//   message.spam_complaint -> complaint | message.failed, message.policy_rejected, message.suppressed -> reject (never delivered, no suppression)
 //   everything else (created, sent, scheduled, opened, clicked, unsubscribed, suppression.*, webhook.test) -> ignored
 // message.unsubscribed is ignored on purpose: with our own https unsubscribe link, unsubscribes reach our own page.
 
@@ -22,6 +22,7 @@ const MAP: Record<string, SesEventKind> = {
   "message.spam_complaint": "complaint",
   "message.failed": "reject",
   "message.policy_rejected": "reject",
+  "message.suppressed": "reject",          // Lettermint skipped it because the address is on its suppression list: never sent
 };
 
 /** Returns null for events we do not act on. Throws only on non-JSON. */

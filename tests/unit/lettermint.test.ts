@@ -67,6 +67,7 @@ describe("Lettermint events", () => {
     expect(m("message.spam_complaint")).toBe("complaint");
     expect(m("message.failed")).toBe("reject");
     expect(m("message.policy_rejected")).toBe("reject");
+    expect(m("message.suppressed")).toBe("reject");
     const p = parseLettermintPayload(ev("message.delivered"))!;
     expect(p.messageId).toBe("lm_abc12345");
     expect(p.recipientTag).toBe(RID);
