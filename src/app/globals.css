@@ -15,8 +15,8 @@ body { margin:0; font: 16px/1.55 var(--sans); color:var(--page-text); background
 /* Shell: dark side column + light work area */
 .shell { display:grid; grid-template-columns: 240px minmax(0,1fr); min-height:100vh; background:var(--bg); color:var(--fg); }
 .side { background:var(--page); color:var(--page-text); display:flex; flex-direction:column; position:sticky; top:0; height:100vh; align-self:start; }
-.side-mark { font-family:var(--serif); font-size:1.55rem; padding:1.5rem 1.4rem 1.2rem; border-bottom:1px solid var(--page-line); color:var(--page-text); text-decoration:none; }
-.side-mark span { color:var(--gold); } .side-mark em { font-style:normal; font-size:1.05rem; }
+.side-mark { display:flex; align-items:center; gap:.8rem; font-family:var(--serif); font-size:1.55rem; padding:1.3rem 1.4rem 1.1rem; border-bottom:1px solid var(--page-line); color:var(--page-text); text-decoration:none; }
+.side-mark img { display:block; } .side-mark em { font-style:normal; font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--page-muted); }
 .side-ten { padding:1.1rem 1.4rem; border-bottom:1px solid var(--page-line); font-size:.98rem; }
 .side-ten small { display:block; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--page-muted); margin-bottom:.25rem; }
 .side-switch { margin-top:.5rem; display:grid; gap:.2rem; } .side-switch a { font-size:.85rem; color:var(--page-muted); }
@@ -34,8 +34,8 @@ main.work { padding:2rem 2.2rem 3rem; max-width:70rem; width:100%; }
 
 /* Before sign-in */
 .public { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:0 1.25rem; }
-.public-head { width:100%; max-width:34rem; padding:2rem 0 1.1rem; display:flex; align-items:baseline; gap:.9rem; }
-.public-head .mark { font-family:var(--serif); font-size:1.7rem; } .public-head .mark span { color:var(--gold); }
+.public-head { width:100%; max-width:34rem; padding:2rem 0 1.1rem; display:flex; align-items:center; gap:.9rem; }
+.public-head img { display:block; }
 .public-head .tag, .public-foot { font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--page-muted); }
 .public-foot { width:100%; max-width:34rem; padding:1.2rem 0 2.5rem; }
 main.sheet { width:100%; max-width:34rem; background:var(--panel-bg); color:var(--fg); border-top:3px solid var(--gold); padding:2rem 1.75rem 2.2rem; }

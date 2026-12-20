@@ -2,7 +2,8 @@
 export default function PublicFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="public">
-      <header className="public-head"><span className="mark">D<span>&amp;</span>G</span><span className="tag">Utskick</span></header>
+      <header className="public-head">{/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/dg-logo-white.svg" alt="D&G" width={44} height={45} /><span className="tag">Utskick</span></header>
       <main className="sheet">{children}</main>
       <footer className="public-foot">danielssongentry.se</footer>
     </div>
