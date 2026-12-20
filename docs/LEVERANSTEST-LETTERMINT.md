@@ -1,5 +1,16 @@
 # Leveranstest för Lettermint (D-039)
 
+## Resultat 20 dec 2026 (Allen, dev-databasen, testföreningen "M5 Leveranstest", Free-plan)
+- Webhook: testhändelserna `webhook.test` och `message.hard_bounced` svarade 200 (signaturen stämmer).
+- Test 1: 4 mottagare, alla Levererade (klart på under en minut). Den avregistrerade adressen fick inget, som avsett.
+- Rubriker (läst i raw-källan i `info@`-brevlådan): `List-Unsubscribe` är vår egen https-länk, `List-Unsubscribe-Post: List-Unsubscribe=One-Click` bevarad, båda ingår i DKIM. SPF, DKIM (två signaturer, en på `utskick.danielssongentry.se`) och DMARC = pass. Returadress på vår egen domän (`lm-bounces.utskick.danielssongentry.se`). En avanmälningslänk i texten (vår). Lettermint la till `List-ID`.
+- Test 2: 5 mottagare, 4 Levererade och 1 Studsad (`finnsinte-lm1@danielssongentry.se`), adressen stängdes av automatiskt.
+- Avanmälan via länken längst ner: fungerade (adressen blev Avregistrerad). Ett-klicks-POST ej provad mot ett riktigt Lettermint-mejl (enhetstestad). Gmails egen knapp "Avsluta prenumeration" syntes inte för den nya avsändaren, vilket är normalt för låg volym.
+- Klagomål: inte provat (Microsoft skickar inte alltid rapporten). Inkorg i Gmail, Outlook (live.com) och `info@`: kom fram.
+- Slutsats: tekniskt godkänt för en liten pilot. Kvar före Sågenvägens riktiga lista: skriftlig bekräftelse från Lettermint (EU-lagring, DPA, vår användning), Starter-plan, uppvärmning mot Outlook/Telia, produktions-Supabase.
+- Slå på `message.suppressed` i webhooken när PR med stöd för den är mergad (annars ser hoppade mejl ut som skickade).
+
+
 Gör det här före riktig sändning. Bara Allens egna testadresser i testföreningen "M5 Leveranstest" (inte Alfa eller Beta). Hemligheter skrivs bara i Hostinger hPanel och i Lettermints inställningar, aldrig i repot eller chatten. Inget köps före steg 7.
 
 ## 0. Konto och villkor
