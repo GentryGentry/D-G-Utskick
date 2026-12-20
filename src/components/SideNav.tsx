@@ -22,7 +22,10 @@ export default function SideNav({ tenants, isAdmin, email, logout }: {
   ];
   return (
     <aside className="side">
-      <Link href={`/app${q}`} className="side-mark">D<span>&amp;</span>G <em>Utskick</em></Link>
+      <Link href={`/app${q}`} className="side-mark" aria-label="D&G Utskick, start">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/dg-logo-white.svg" alt="" width={34} height={35} /><em>Utskick</em>
+      </Link>
       {current && (
         <div className="side-ten">
           <small>Förening</small>
