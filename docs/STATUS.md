@@ -38,6 +38,9 @@ Milstolpe 3 (skriv och förhandsgranska). **Regel:** brödtexten lagras utan sid
 
 ## Go-live-lista (M5)
 - Sågenvägens dagsgräns ska vara **200** (beslut Allen 3 dec). Standard 100 behålls. Sätts per förening: `update public.tenants set daily_send_limit = 200 where slug = '<slug>';`
+- **Lettermint, skriftligt svar 21 dec 2026 (Bjorn, supporten):** vår användning är tillåten och broadcast-routen är rätt. Vår egen avanmälningslänk och `List-Unsubscribe` går ut oförändrade. Adresser och all annan maildata behandlas och lagras bara i EU. DPA gäller automatiskt på alla planer, Free inkluderad, från registreringen (https://lettermint.co/dpa); en **signerad kopia är valfri** och görs på Compliance-sidan i instrumentpanelen. Free får användas i drift men är begränsad till 300 mejl per månad: **Starter (10 euro/mån, 10 000 mejl) krävs före första kundutskick.**
+- **Lagringstider hos Lettermint (ska in i integritetstexten och Sågenvägen-underlaget):** meddelandeinnehåll och mottagaradresser **28 dagar**, därefter permanent radering (Free, Starter, Growth). Drift- och säkerhetsloggar kan innehålla mottagaradresser (aldrig innehåll) i upp till **14 dagar**. Backuper sparas upp till **14 dagar efter radering**. Adresser som studsat hårt eller klagat ligger kvar i Lettermints **suppression-lista** så att de inte mejlas igen. Detaljer: https://lettermint.co/docs/platform/emails/data-retention. Sammanlagt kan en adress alltså finnas kvar hos Lettermint i längst ca 42 dagar efter sändning (28 + 14), och längre för studsade och klagande adresser.
+- Före första kundutskick (kvar): köp Starter, signera DPA (rekommenderas: ger ett dokument att hänvisa till i PUB-avtalet), uppvärmning mot Outlook/Telia, produktions-Supabase.
 - Test av avanmälan med riktig mejlleverans, bounce/complaint via SNS och riktig avsändardomän hör till M5.
 
 ## Kända småsaker efter M4-testerna (inga fel, kosmetik)
