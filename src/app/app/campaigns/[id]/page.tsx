@@ -1,3 +1,4 @@
+import EditorToolbar from "@/components/EditorToolbar";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireFullAuth } from "@/lib/auth";
@@ -26,10 +27,11 @@ export default async function EditCampaign({ params, searchParams }: { params: P
         <label htmlFor="subject">Ämne</label>
         <input id="subject" name="subject" defaultValue={c.subject} maxLength={MAX_SUBJECT} />
         <label htmlFor="source">Text</label>
+        <EditorToolbar />
         <textarea id="source" name="source" rows={18} maxLength={MAX_SOURCE} defaultValue={source}
           style={{ width: "100%", padding: ".7rem", font: "inherit", border: "1px solid var(--line)", borderRadius: 0, background: "var(--field)", color: "inherit" }} />
         <details>
-          <summary>Så här skriver du</summary>
+          <summary>Så här skriver du (du behöver inte kunna något av detta)</summary>
           <pre className="muted">{`# Stor rubrik
 ## Mindre rubrik
 
