@@ -68,4 +68,9 @@ describe("providers", () => {
     expect(() => createProvider("brevo")).toThrow();
     expect(createProvider(undefined)).toBeInstanceOf(ConsoleProvider);
   });
+  it("refuses the console provider in production (security audit 25 Dec)", () => {
+    expect(() => createProvider(undefined, { NODE_ENV: "production" })).toThrow(/production/);
+    expect(() => createProvider("console", { NODE_ENV: "production" })).toThrow(/production/);
+    expect(createProvider("console", { NODE_ENV: "development" })).toBeInstanceOf(ConsoleProvider);
+  });
 });

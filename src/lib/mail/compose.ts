@@ -12,6 +12,7 @@ export type ClaimedRow = {
 export function unsubscribeUrl(baseUrl: string, keys: TokenKeys, recipientId: string): string {
   const base = baseUrl.replace(/\/+$/, "");
   if (!/^https?:\/\/[^\s/]+/.test(base)) throw new Error("APP_BASE_URL must be a full web address");
+  if (process.env.NODE_ENV === "production" && !/^https:\/\//.test(base)) throw new Error("APP_BASE_URL must use https in production");
   return `${base}/unsubscribe/${createToken(keys, recipientId)}`;
 }
 
