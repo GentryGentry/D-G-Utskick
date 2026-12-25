@@ -65,7 +65,12 @@ export class FakeProvider implements EmailProvider {
 }
 
 export function createProvider(name: string | undefined, env: Record<string, string | undefined> = process.env): EmailProvider {
-  if (!name || name === "console") return new ConsoleProvider();
+  if (!name || name === "console") {
+    // The console provider only writes mails to a local folder and reports them as sent. In production that would
+    // mark a whole campaign as sent without anyone receiving anything (security audit 25 Dec 2026).
+    if (env.NODE_ENV === "production") throw new Error("EMAIL_PROVIDER must be set to a real provider in production");
+    return new ConsoleProvider();
+  }
   if (name === "ses") return createSesProvider(env);
   if (name === "brevo") return createBrevoProvider(env);
   if (name === "lettermint") return createLettermintProvider(env);
