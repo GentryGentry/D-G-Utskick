@@ -7,7 +7,7 @@
 - Test 2: 5 mottagare, 4 Levererade och 1 Studsad (`finnsinte-lm1@danielssongentry.se`), adressen stängdes av automatiskt.
 - Avanmälan via länken längst ner: fungerade (adressen blev Avregistrerad). Ett-klicks-POST ej provad mot ett riktigt Lettermint-mejl (enhetstestad). Gmails egen knapp "Avsluta prenumeration" syntes inte för den nya avsändaren, vilket är normalt för låg volym.
 - Klagomål: inte provat (Microsoft skickar inte alltid rapporten). Inkorg i Gmail, Outlook (live.com) och `info@`: kom fram.
-- Slutsats: tekniskt godkänt för en liten pilot. Kvar före Sågenvägens riktiga lista: skriftlig bekräftelse från Lettermint (EU-lagring, DPA, vår användning), Starter-plan, uppvärmning mot Outlook/Telia, produktions-Supabase.
+- Slutsats: tekniskt godkänt för en liten pilot. Skriftlig bekräftelse från Lettermint finns sedan 21 dec. Kvar före Sågenvägens riktiga lista: Starter-plan, uppvärmning mot Outlook/Telia, produktions-Supabase.
 - Slå på `message.suppressed` i webhooken när PR med stöd för den är mergad (annars ser hoppade mejl ut som skickade).
 
 
@@ -16,7 +16,7 @@ Gör det här före riktig sändning. Bara Allens egna testadresser i testfören
 ## 0. Konto och villkor
 - [ ] Kontot verifierat (klart 20 dec), domänen `utskick.danielssongentry.se` verifierad.
 - [ ] Projektet har en route av typen **Broadcast**. Skriv dess slug (standard `broadcast`).
-- [ ] Villkor och personuppgiftsbiträdesavtal (DPA) med Lettermint B.V. (Zwolle) hämtade och sparade. EU-lagring bekräftad skriftligt (deras egen sida säger det, inte provat).
+- [x] EU-lagring, tillåten användning och DPA bekräftade skriftligt av Lettermints support 21 dec (se docs/STATUS.md). DPA gäller automatiskt; en signerad kopia kan göras på Compliance-sidan och rekommenderas före första kundutskick.
 - [ ] Planen noterad. Free = 300 mejl per månad, Starter 10 euro = 10 000 per månad (verifiera på deras prissida före köp).
 
 ## 1. Miljövariabler (Hostinger hPanel, efter att koden är mergad och deployad)
