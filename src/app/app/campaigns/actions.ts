@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { requireFullAuth } from "@/lib/auth";
 import { requireTenant } from "@/lib/tenant";
-import { MAX_SOURCE, cleanSubject, cleanText } from "@/lib/campaign-render";
+import { MAX_SOURCE, cleanSubject, cleanText, renderBody } from "@/lib/campaign-render";
 import { confirmMatches } from "@/lib/campaign-stats";
 
 const to = (tenant: string, path: string, key?: "msg" | "err", value?: string) =>
@@ -59,6 +59,11 @@ export async function queueCampaignAction(form: FormData) {
   const shown = Number(String(form.get("expected") ?? ""));
   if (!Number.isInteger(shown) || shown <= 0) return to(current.id, confirm, "err", "bad_count");
   if (!confirmMatches(form.get("typed"), shown)) return to(current.id, confirm, "err", "confirm_mismatch");
+  // The worker renders the text later. A text that cannot be rendered would stay queued without ever being sent
+  // (security audit 25 Dec), so it is tried here first.
+  const { data: draft } = await supabase.from("campaigns").select("body_json").eq("id", id).eq("tenant_id", current.id).maybeSingle();
+  try { renderBody(typeof draft?.body_json?.source === "string" ? draft.body_json.source : ""); }
+  catch { return to(current.id, confirm, "err", "render_failed"); }
   const { data, error } = await supabase.rpc("queue_campaign", { p_tenant: current.id, p_campaign: id, p_expected_count: shown });
   if (error) return to(current.id, confirm, "err", error.message);
   const already = (data as { already_queued?: boolean } | null)?.already_queued === true;
