@@ -126,7 +126,7 @@ describe("erase_person (Radera helt på begäran)", () => {
         await c.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: USERS.admin, aal: "aal2" })]);
         await c.query(`set local role authenticated`);
         const res = (await c.query(`select public.erase_person($1,$2,$3) r`, [t, ` ${email.toUpperCase()} `, H(t, email)])).rows[0].r;
-        expect(res).toEqual({ subscribers: 1, suppressions: 1, events: 1 });
+        expect(res).toEqual({ subscribers: 1, suppressions: 1, requests: 0, events: 1 });
         await c.query(`reset role`);
         expect((await c.query(`select count(*) n from suppressions where tenant_id=$1 and email_hash=$2`, [t, H(t, email)])).rows[0].n).toBe("0");
         expect((await c.query(`select count(*) n from provider_events where raw_payload::text ilike '%avregistrerad3%'`)).rows[0].n).toBe("0");

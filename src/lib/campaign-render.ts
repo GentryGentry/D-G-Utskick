@@ -45,7 +45,8 @@ export function parseLink(raw: string): Url | null {
   let u: URL;
   try { u = new URL(raw); } catch { return null; }
   if (u.protocol === "mailto:") {
-    const addr = decodeURIComponent(u.pathname);
+    let addr: string;
+    try { addr = decodeURIComponent(u.pathname); } catch { return null; }  // bad %-escape: not a valid link
     if (!/^[^@\s<>"']+@[^@\s<>"']+$/.test(addr)) return null;
     return { href: u.href, host: "", secure: true, display: addr };
   }

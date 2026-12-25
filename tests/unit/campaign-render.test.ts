@@ -77,6 +77,11 @@ describe("renderBody: nothing the sender types can become markup", () => {
     });
   }
 
+  it("a bad percent-escape in a mailto link does not throw (security audit 25 Dec)", () => {
+    expect(() => renderBody("[x](mailto:%)")).not.toThrow();
+    expect(renderBody("[x](mailto:%)").html).not.toContain("<a ");
+  });
+
   it("accepts http (with a warning), https and mailto", () => {
     expect(renderBody("[a](https://example.com)").html).toContain('href="https://example.com/"');
     expect(renderBody("[a](mailto:styrelsen@example.com)").html).toContain('href="mailto:styrelsen@example.com"');

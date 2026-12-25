@@ -21,6 +21,7 @@ const TEXT: Record<string, string> = {
   bad_state: "Det går inte att göra det med utskicket i det läge det är i just nu. Ladda om sidan och se vad som gäller.",
   confirm_mismatch: "Antalet du skrev stämmer inte med antalet mottagare. Ingenting köades. Skriv siffran som står i rutan.",
   confirm_cancel: "Kryssa i rutan för att bekräfta att utskicket ska avbrytas. Ingenting ändrades.",
+  render_failed: "Texten kunde inte göras om till ett mejl. Kontrollera länkarna i texten. Ingenting köades.",
   campaign_not_found: "Utskicket finns inte.",
 };
 export function friendly(message: string | undefined): string {
